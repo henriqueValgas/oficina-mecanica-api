@@ -30,20 +30,20 @@ public class ServicoController implements ControllerUriSupport{
         return ResponseEntity.created(uri).body(response);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public ResponseEntity<ServicoResponseDTO> atualizar(@PathVariable UUID id,@Valid @RequestBody ServicoUpdateResquestDTO request){
 
         return ResponseEntity.ok().body(servicoService.atualizar(id, request));
     }
 
-    @DeleteMapping("/{id}/inativar")
+    @DeleteMapping("/{pecaId}/inativar")
     public ResponseEntity<Void> inativar(@PathVariable UUID id){
         servicoService.inativar(id);
 
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/reativar")
+    @PatchMapping("/{pecaId}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id){
         servicoService.reativar(id);
 

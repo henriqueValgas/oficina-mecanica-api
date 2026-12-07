@@ -29,7 +29,7 @@ ON veiculo (modelo_id);
 - indice para acelerar a consulta do historico  do proprietario
   de um determinado veiculo
 
-  o historico esta relacionado com veiculo atraves do id, permitindo
+  o historico esta relacionado com veiculo atraves do pecaId, permitindo
   localizar rapidamente seus registros historicos
 */
 CREATE INDEX idx_historico_proprietario_veiculo

@@ -30,13 +30,13 @@ public class PecaController implements ControllerUriSupport {
         return  ResponseEntity.created(uri).body(response);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public ResponseEntity<PecaResponseDTO> atualizar(UUID id, @Valid @RequestBody PecaUpdateRequestDTO request){
 
         return ResponseEntity.ok().body(pecaService.atualiza(id,request));
     }
 
-    @DeleteMapping("/{id}/inativar")
+    @DeleteMapping("/{pecaId}/inativar")
     public ResponseEntity<Void> inativar(@PathVariable UUID id){
 
         pecaService.inativar(id);
@@ -44,7 +44,7 @@ public class PecaController implements ControllerUriSupport {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/reativar")
+    @PatchMapping("/{pecaId}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id){
 
         pecaService.reativar(id);

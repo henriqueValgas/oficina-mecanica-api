@@ -57,7 +57,6 @@ public class ServicoService {
         servico.setAtivo(true);
     }
 
-
     @Transactional(readOnly = true)
     public List<ServicoResponseDTO> listar(){
         List<Servico> servicos = servicoRepository.findAllByAtivoTrue();
@@ -73,7 +72,7 @@ public class ServicoService {
     }
 
 
-    private Servico buscarPorId(UUID id){
+    public Servico buscarPorId(UUID id){
         return servicoRepository
                 .findById(id)
                 .orElseThrow(()-> new RegistroNaoEncontradoException("Serviço não encontrado"));

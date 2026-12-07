@@ -30,7 +30,7 @@ public class FornecedorController implements ControllerUriSupport {
         return ResponseEntity.created(uri).body(response);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public ResponseEntity<FornecedorResponseDTO> atualizar(
             @PathVariable UUID id,
             @Valid @RequestBody FornecedorRequestDTO request) {
@@ -40,7 +40,7 @@ public class FornecedorController implements ControllerUriSupport {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{pecaId}")
     public ResponseEntity<Void> inativar(@PathVariable UUID id) {
 
         service.inativar(id);
@@ -48,7 +48,7 @@ public class FornecedorController implements ControllerUriSupport {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/reativar")
+    @PatchMapping("/{pecaId}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id) {
 
         service.reativar(id);

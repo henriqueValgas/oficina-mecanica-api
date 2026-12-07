@@ -30,7 +30,7 @@ public class ClientePessoaFisicaController implements ControllerUriSupport {
         return ResponseEntity.created(uri).body(response);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public ResponseEntity<ClientePessoaFisicaResponseDTO> atualizar(
             @PathVariable UUID id,
             @Valid @RequestBody ClientePessoaFisicaUpdateRequestDTO request)
@@ -39,7 +39,7 @@ public class ClientePessoaFisicaController implements ControllerUriSupport {
         return ResponseEntity.ok(service.atualizar(id, request));
     }
 
-    @DeleteMapping("/{id}/inativar")
+    @DeleteMapping("/{pecaId}/inativar")
     public ResponseEntity<ClientePessoaFisicaResponseDTO> inativar(@PathVariable UUID id) {
 
         service.inativar(id);
@@ -47,7 +47,7 @@ public class ClientePessoaFisicaController implements ControllerUriSupport {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/reativar")
+    @PatchMapping("/{pecaId}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id) {
 
         service.reativar(id);

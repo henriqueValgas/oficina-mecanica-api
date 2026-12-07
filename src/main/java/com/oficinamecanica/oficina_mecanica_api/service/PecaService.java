@@ -34,7 +34,7 @@ public class PecaService {
         return pecaMapper.toDTO(peca);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public PecaResponseDTO atualiza(UUID id, @Valid PecaUpdateRequestDTO request) {
 
         Peca peca = buscarPorId(id);

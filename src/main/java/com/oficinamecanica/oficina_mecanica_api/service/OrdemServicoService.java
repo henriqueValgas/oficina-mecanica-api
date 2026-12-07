@@ -1,6 +1,7 @@
 package com.oficinamecanica.oficina_mecanica_api.service;
 
 import com.oficinamecanica.oficina_mecanica_api.controller.RequestDTO.ItemPecaRequestDTO;
+import com.oficinamecanica.oficina_mecanica_api.controller.RequestDTO.ItemServicoRequestDTO;
 import com.oficinamecanica.oficina_mecanica_api.controller.RequestDTO.OrdemServicoRequestDTO;
 import com.oficinamecanica.oficina_mecanica_api.controller.ResponseDTO.OrdemServicoResponseDTO;
 import com.oficinamecanica.oficina_mecanica_api.exceptions.RegistroNaoEncontradoException;
@@ -29,6 +30,8 @@ public class OrdemServicoService {
     private final ServicoService servicoService;
 
     private final ItemPecaService itemPecaService;
+
+    private final ItemServicoService itemServicoService;
 
     private final PecaService pecaService;
 
@@ -66,6 +69,27 @@ public class OrdemServicoService {
 
         itemPeca.setOrdemServico(ordemServico);
         ordemServico.getItemPeca().add(itemPeca);
+    }
+
+    @Transactional
+    private void addItemServico(UUID ordemServicoID, ItemServicoRequestDTO request) {
+
+        Servico servico = servicoService.buscarPorId(request.servicoId());
+        OrdemServico ordemServico = buscarOrdemServico(ordemServicoID);
+
+        ItemServico itemServico = itemServicoService.criar(servico, request.desconto(), request.quantidade(), request.observacoes());
+
+        itemServico.setOrdemServico(ordemServico);
+        ordemServico.getItemServico().add(itemServico);
+    }
+
+    @Transactional
+    public OrdemServico finalizar(UUID id) {
+        OrdemServico ordemServico = buscarOrdemServico(id);
+
+
+        ordemServicoRepository.save(ordemServico);
+        return ordemServico;
     }
 
     private OrdemServico buscarOrdemServico(UUID id) {

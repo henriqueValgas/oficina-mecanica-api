@@ -30,7 +30,7 @@ public class FuncionarioController implements ControllerUriSupport {
         return ResponseEntity.created(uri).body(response);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public ResponseEntity<FuncionarioResponseDTO> atualizar(
             @PathVariable UUID id,
             @Valid @RequestBody FuncionarioUpdateRequestDTO request) {
@@ -38,7 +38,7 @@ public class FuncionarioController implements ControllerUriSupport {
         return ResponseEntity.ok(service.atualizar(id, request));
     }
 
-    @DeleteMapping("/{id}/inativar")
+    @DeleteMapping("/{pecaId}/inativar")
     public ResponseEntity<Void> inativar(
             @PathVariable UUID id) {
 
@@ -47,7 +47,7 @@ public class FuncionarioController implements ControllerUriSupport {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/reativar")
+    @PatchMapping("/{pecaId}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id) {
 
         service.reativar(id);

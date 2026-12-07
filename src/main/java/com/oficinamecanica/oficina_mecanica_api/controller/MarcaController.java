@@ -29,14 +29,14 @@ public class MarcaController implements ControllerUriSupport {
         return ResponseEntity.created(uri).body(response);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public ResponseEntity<MarcaResponseDTO> atualizar(
             @PathVariable UUID id,@Valid @RequestBody MarcaUpdateResquestDTO request){
 
         return  ResponseEntity.ok().body(marcaService.atualizar(id, request));
     }
 
-    @DeleteMapping("/{id}/inativar")
+    @DeleteMapping("/{pecaId}/inativar")
     public ResponseEntity<Void> inativar(@PathVariable UUID id){
 
         marcaService.inativar(id);
@@ -44,7 +44,7 @@ public class MarcaController implements ControllerUriSupport {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/reativar")
+    @PatchMapping("/{pecaId}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id){
 
         marcaService.reativar(id);

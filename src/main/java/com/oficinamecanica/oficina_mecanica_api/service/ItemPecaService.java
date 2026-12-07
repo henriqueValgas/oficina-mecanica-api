@@ -3,11 +3,13 @@ package com.oficinamecanica.oficina_mecanica_api.service;
 import com.oficinamecanica.oficina_mecanica_api.exceptions.DadoInvalidoException;
 import com.oficinamecanica.oficina_mecanica_api.model.entity.ItemPeca;
 import com.oficinamecanica.oficina_mecanica_api.model.entity.Peca;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 
 @Service
+@RequiredArgsConstructor
 public class ItemPecaService {
 
     public ItemPeca criar(Peca peca, BigDecimal desconto, Integer quantidade, String observacoes) {

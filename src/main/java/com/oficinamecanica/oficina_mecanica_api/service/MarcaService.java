@@ -94,7 +94,7 @@ public class MarcaService {
         return marcasInativas.stream().map(marcaMapper::toDTO).toList();
     }
 
-    //Verificar diagrama de classe para garantir unissidade de id com nome marca verificar constraint do BD
+    //Verificar diagrama de classe para garantir unissidade de pecaId com nome marca verificar constraint do BD
     private void verificaMarcaExiste(String nome) {
         marcaRepository.existsByNome(nome)
                 .orElseThrow(()-> new RegistroDuplicadoException("Marca ja cadastrada"));

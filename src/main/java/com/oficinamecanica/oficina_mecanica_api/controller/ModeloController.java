@@ -29,13 +29,13 @@ public class ModeloController implements ControllerUriSupport {
         return ResponseEntity.created(uri).body(response);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{pecaId}")
     public ResponseEntity<ModeloResponseDTO> atualizar(@PathVariable UUID id, @Valid @RequestBody ModeloUpdateRequestDTO request){
 
         return ResponseEntity.ok().body(modeloService.atualizar(id, request));
     }
 
-    @DeleteMapping("/{id}/inativar")
+    @DeleteMapping("/{pecaId}/inativar")
     public ResponseEntity<Void> inativar(@PathVariable UUID id){
 
         modeloService.inativar(id);
@@ -43,7 +43,7 @@ public class ModeloController implements ControllerUriSupport {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/reativar")
+    @PatchMapping("/{pecaId}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id){
 
         modeloService.reativar(id);

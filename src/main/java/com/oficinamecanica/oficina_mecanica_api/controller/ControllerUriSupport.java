@@ -10,7 +10,7 @@ public interface ControllerUriSupport {
     default URI buildLocationUri(UUID id) {
         return ServletUriComponentsBuilder
                 .fromCurrentRequestUri()
-                .path("/{id}")
+                .path("/{pecaId}")
                 .buildAndExpand(id)
                 .toUri();
     }
