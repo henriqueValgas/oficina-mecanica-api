@@ -12,7 +12,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -69,6 +71,8 @@ public class OrdemServicoService {
 
         itemPeca.setOrdemServico(ordemServico);
         ordemServico.getItemPeca().add(itemPeca);
+
+        ordemServico.setSubTotalPecas(calculaSubTotalPecas(ordemServico.getItemPeca()));
     }
 
     @Transactional
@@ -81,12 +85,18 @@ public class OrdemServicoService {
 
         itemServico.setOrdemServico(ordemServico);
         ordemServico.getItemServico().add(itemServico);
+
+        ordemServico.setSubTotalServicos(calculaSubTotalServicos(ordemServico.getItemServico()));
     }
 
     @Transactional
     public OrdemServico finalizar(UUID id) {
         OrdemServico ordemServico = buscarOrdemServico(id);
 
+        ordemServico.setSubTotalPecas(BigDecimal.ZERO);
+        ordemServico.setSubTotalServicos(BigDecimal.ZERO);
+        ordemServico.setDescontos(BigDecimal.ZERO);
+        ordemServico.setValorTotal(BigDecimal.ZERO);
 
         ordemServicoRepository.save(ordemServico);
         return ordemServico;
@@ -103,6 +113,26 @@ public class OrdemServicoService {
         Long sequencia = ordemServicoRepository.obterProximoNumeroOs();
         return String.format("OS-%d-%06d", dataEntrada.getYear(), sequencia);
 
+    }
+
+    private BigDecimal calculaSubTotalPecas(List<ItemPeca> itemPecas) {
+        BigDecimal subTotal = BigDecimal.ZERO;
+
+        subTotal = itemPecas.stream()
+                .map(ItemPeca::getValorTotal)
+                .reduce(subTotal, (vlr1, vlr2) -> vlr1.add(vlr2));
+
+        return subTotal;
+    }
+
+    private BigDecimal calculaSubTotalServicos(List<ItemServico> itemServicos) {
+        BigDecimal subTotal = BigDecimal.ZERO;
+
+        subTotal = itemServicos.stream()
+                .map(i -> i.getValorTotal())
+                .reduce(subTotal, (vlr1, vlr2) -> vlr1.add(vlr2));
+
+        return subTotal;
     }
 
 
