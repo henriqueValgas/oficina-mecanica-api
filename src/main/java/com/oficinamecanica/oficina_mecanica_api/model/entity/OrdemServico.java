@@ -77,10 +77,10 @@ public class OrdemServico extends Auditable {
     @JoinColumn(name = "veiculo_id")
     private Veiculo veiculo;
 
-    @OneToMany(mappedBy = "ordemServico",fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "ordemServico",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemPeca> itemPeca = new ArrayList<>();
 
-    @OneToMany(mappedBy = "ordemServico",fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "ordemServico",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemServico> itemServico = new  ArrayList<>();
 
 }

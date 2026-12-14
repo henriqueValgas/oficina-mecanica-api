@@ -4,6 +4,7 @@ import com.oficinamecanica.oficina_mecanica_api.controller.RequestDTO.ItemPecaRe
 import com.oficinamecanica.oficina_mecanica_api.controller.RequestDTO.ItemServicoRequestDTO;
 import com.oficinamecanica.oficina_mecanica_api.controller.RequestDTO.OrdemServicoRequestDTO;
 import com.oficinamecanica.oficina_mecanica_api.controller.ResponseDTO.OrdemServicoResponseDTO;
+import com.oficinamecanica.oficina_mecanica_api.exceptions.DadoInvalidoException;
 import com.oficinamecanica.oficina_mecanica_api.exceptions.RegistroNaoEncontradoException;
 import com.oficinamecanica.oficina_mecanica_api.mapper.OrdemServicoMapper;
 import com.oficinamecanica.oficina_mecanica_api.model.entity.*;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,7 +64,7 @@ public class OrdemServicoService {
     }
 
     @Transactional
-    private void addItemPeca(UUID ordemServicoID, ItemPecaRequestDTO request) {
+    public void addItemPeca(UUID ordemServicoID, ItemPecaRequestDTO request) {
 
         Peca peca = pecaService.buscarPorId(request.pecaId());
         OrdemServico ordemServico = buscarOrdemServico(ordemServicoID);
@@ -73,10 +75,13 @@ public class OrdemServicoService {
         ordemServico.getItemPeca().add(itemPeca);
 
         ordemServico.setSubTotalPecas(calculaSubTotalPecas(ordemServico.getItemPeca()));
+        ordemServico.setDescontos(ordemServico.getDescontos().add(itemPeca.getDesconto()));
+
+        ordemServicoRepository.save(ordemServico);
     }
 
     @Transactional
-    private void addItemServico(UUID ordemServicoID, ItemServicoRequestDTO request) {
+    public void addItemServico(UUID ordemServicoID, ItemServicoRequestDTO request) {
 
         Servico servico = servicoService.buscarPorId(request.servicoId());
         OrdemServico ordemServico = buscarOrdemServico(ordemServicoID);
@@ -87,6 +92,79 @@ public class OrdemServicoService {
         ordemServico.getItemServico().add(itemServico);
 
         ordemServico.setSubTotalServicos(calculaSubTotalServicos(ordemServico.getItemServico()));
+        ordemServico.setDescontos(ordemServico.getDescontos().add(itemServico.getDesconto()));
+
+        ordemServicoRepository.save(ordemServico);
+    }
+
+    @Transactional
+    public void removerItemPeca(UUID ordemServicoID, ItemPecaRequestDTO request) {
+
+        OrdemServico ordemServico = buscarOrdemServico(ordemServicoID);
+
+        Iterator<ItemPeca> iterator = ordemServico.getItemPeca().iterator();
+
+        while (iterator.hasNext()) {
+            ItemPeca itemPeca = iterator.next();
+
+            if (itemPeca.getPeca().getId().equals(request.pecaId())) {
+                iterator.remove();
+            }
+        }
+    }
+
+    @Transactional
+    public void removerItemServico(UUID ordemServicoID, ItemServicoRequestDTO request) {
+
+        OrdemServico ordemServico = buscarOrdemServico(ordemServicoID);
+
+        Iterator<ItemServico> iterator = ordemServico.getItemServico().iterator();
+
+        while (iterator.hasNext()) {
+            ItemServico itemServico = iterator.next();
+
+            if (itemServico.getServico().getId().equals(request.servicoId())) {
+                iterator.remove();
+            }
+        }
+    }
+
+    @Transactional
+    public void removerPecaPorUnidade(UUID ordemServicoID, ItemPecaRequestDTO request) {
+
+        OrdemServico ordemServico = buscarOrdemServico(ordemServicoID);
+
+        Iterator<ItemPeca> iterator = ordemServico.getItemPeca().iterator();
+
+        while (iterator.hasNext()) {
+            ItemPeca itemPeca = iterator.next();
+            if (itemPeca.getPeca().getId().equals(request.pecaId())) {
+                if (itemPeca.getQuantidade() > 1) {
+                    itemPeca.setQuantidade(itemPeca.getQuantidade() - 1);
+                }
+                else if (itemPeca.getQuantidade() == 1) {
+                    iterator.remove();
+                }
+                else if (itemPeca.getQuantidade() < 0) {
+                    throw new DadoInvalidoException("Quantidade não permitida");
+                }
+            }
+        }
+    }
+
+    @Transactional
+    public void removerServicoPorUnidade(UUID ordemServicoID, ItemServicoRequestDTO request) {
+
+        OrdemServico ordemServico = buscarOrdemServico(ordemServicoID);
+
+        Iterator<ItemServico> iterator = ordemServico.getItemServico().iterator();
+
+        while (iterator.hasNext()) {
+            ItemServico itemServico = iterator.next();
+            if (itemServico.getServico().getId().equals(request.servicoId())) {
+                itemServico.setQuantidade(itemServico.getQuantidade() - 1);
+            }
+        }
     }
 
     @Transactional
@@ -112,7 +190,6 @@ public class OrdemServicoService {
 
         Long sequencia = ordemServicoRepository.obterProximoNumeroOs();
         return String.format("OS-%d-%06d", dataEntrada.getYear(), sequencia);
-
     }
 
     private BigDecimal calculaSubTotalPecas(List<ItemPeca> itemPecas) {
@@ -134,6 +211,4 @@ public class OrdemServicoService {
 
         return subTotal;
     }
-
-
 }
