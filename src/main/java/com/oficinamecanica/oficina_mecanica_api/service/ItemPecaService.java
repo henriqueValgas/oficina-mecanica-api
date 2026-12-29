@@ -3,13 +3,10 @@ package com.oficinamecanica.oficina_mecanica_api.service;
 import com.oficinamecanica.oficina_mecanica_api.exceptions.DadoInvalidoException;
 import com.oficinamecanica.oficina_mecanica_api.model.entity.ItemPeca;
 import com.oficinamecanica.oficina_mecanica_api.model.entity.Peca;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-
 @Service
-@RequiredArgsConstructor
 public class ItemPecaService {
 
     public ItemPeca criar(Peca peca, BigDecimal desconto, Integer quantidade, String observacoes) {
@@ -24,6 +21,20 @@ public class ItemPecaService {
         itemPeca.setObservacoes(observacoes);
 
         return itemPeca;
+    }
+
+    public void recalculaValorTotal(ItemPeca itemPeca) {
+
+        verificarQuantidade(itemPeca.getQuantidade());
+
+        if (itemPeca.getDesconto() == null || itemPeca.getDesconto().compareTo(BigDecimal.ZERO) < 0) {
+
+            itemPeca.setDesconto(BigDecimal.ZERO);
+        }
+
+        itemPeca.setValorTotal((itemPeca.getValorUnitario()
+                .multiply(BigDecimal.valueOf(itemPeca.getQuantidade())))
+                .subtract(itemPeca.getDesconto()));
     }
 
     private BigDecimal calcularValorTotal(BigDecimal desconto, Integer quantidade, BigDecimal valorUnitario) {
