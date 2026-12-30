@@ -1,7 +1,9 @@
 package com.oficinamecanica.oficina_mecanica_api.model.entity;
 
+import com.oficinamecanica.oficina_mecanica_api.exceptions.OperacaoInvalidaException;
 import com.oficinamecanica.oficina_mecanica_api.model.base.Auditable;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -59,8 +61,9 @@ public class OrdemServico extends Auditable {
     @Column(name = "valor_total")
     private BigDecimal valorTotal;
 
-    @Column(name = "status")
-    private String status;
+    @Setter(AccessLevel.NONE)
+    @Enumerated(EnumType.STRING)
+    private StatusOS status;
 
     @Column(name = "ativo")
     private boolean ativo;
@@ -82,5 +85,20 @@ public class OrdemServico extends Auditable {
 
     @OneToMany(mappedBy = "ordemServico",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemServico> itemServico = new  ArrayList<>();
+
+    /**
+     * metodo criado para modificar o status de maneira controlada
+     */
+
+    public void modificarStatus(StatusOS novoStatus){
+
+        if (this.status.podeTransicionarPara(novoStatus)){
+
+            this.status = novoStatus;
+            return;
+        }
+
+        throw new OperacaoInvalidaException("Não foi possivel alterar status");
+    }
 
 }

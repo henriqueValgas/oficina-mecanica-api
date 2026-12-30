@@ -111,6 +111,8 @@ public class OrdemServicoService {
         }
 
         ordemServico.setSubTotalPecas(calculaSubTotalPecas(ordemServico.getItemPeca()));
+
+        ordemServicoRepository.save(ordemServico);
     }
 
     @Transactional
@@ -129,6 +131,8 @@ public class OrdemServicoService {
         }
 
         ordemServico.setSubTotalServicos(calculaSubTotalServicos(ordemServico.getItemServico()));
+
+        ordemServicoRepository.save(ordemServico);
     }
 
     @Transactional
@@ -161,6 +165,8 @@ public class OrdemServicoService {
         }
 
         ordemServico.setSubTotalPecas(calculaSubTotalPecas(ordemServico.getItemPeca()));
+
+        ordemServicoRepository.save(ordemServico);
     }
 
     @Transactional
@@ -193,20 +199,23 @@ public class OrdemServicoService {
         }
 
         ordemServico.setSubTotalServicos(calculaSubTotalServicos(ordemServico.getItemServico()));
+
+        ordemServicoRepository.save(ordemServico);
     }
 
     @Transactional
-    public OrdemServico finalizar(UUID id) {
+    public void finalizar(UUID id) {
         OrdemServico ordemServico = buscarOrdemServico(id);
 
-        ordemServico.setSubTotalPecas(BigDecimal.ZERO);
-        ordemServico.setSubTotalServicos(BigDecimal.ZERO);
-        ordemServico.setDescontos(BigDecimal.ZERO);
-        ordemServico.setValorTotal(BigDecimal.ZERO);
+        ordemServico.setValorTotal(calcularTotalOs(ordemServico));
+
 
         ordemServicoRepository.save(ordemServico);
-        return ordemServico;
     }
+
+    /**
+     * --metodos auxiliares classe Ordem serviço service
+     */
 
     private OrdemServico buscarOrdemServico(UUID id) {
         return ordemServicoRepository
@@ -238,5 +247,24 @@ public class OrdemServicoService {
                 .reduce(subTotal, (vlr1, vlr2) -> vlr1.add(vlr2));
 
         return subTotal;
+    }
+
+    private BigDecimal calcularTotalOs(OrdemServico ordemServico) {
+
+        if (ordemServico.getSubTotalPecas() == null) {
+
+            ordemServico.setSubTotalPecas(BigDecimal.ZERO);
+        }
+        if (ordemServico.getSubTotalServicos() == null) {
+
+            ordemServico.setSubTotalServicos(BigDecimal.ZERO);
+        }
+        if (ordemServico.getDescontos() == null) {
+
+            ordemServico.setDescontos(BigDecimal.ZERO);
+        }
+
+        return (ordemServico.getSubTotalPecas().add(ordemServico.getSubTotalServicos()))
+                .subtract(ordemServico.getDescontos());
     }
 }
